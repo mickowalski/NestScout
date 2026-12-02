@@ -1,12 +1,16 @@
 [project]
-name = "movie-recommender"
+name = "nestscout"
 version = "0.1.0"
-description = "Semantic search engine for movies built with FastAPI and Qdrant."
+description = "Historical apartment catalogue CLI"
 requires-python = ">=3.11"
 dependencies = [
-    "fastapi",
-    "uvicorn",
-    "qdrant-client==1.15.1",
-    "openai",
-    "toml",
+    "openai>=3.62.2",
+    "psycopg[binary]>=3.2,<4",
 ]
+
+[project.scripts]
+nestscout = "nestscout.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

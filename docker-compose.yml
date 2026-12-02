@@ -1,36 +1,36 @@
 services:
-  qdrant:
-    image: qdrant/qdrant:v1.15.1
-    restart: always
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Set DB_NAME in .env}
+      POSTGRES_USER: ${DB_USER:?Set DB_USER in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     ports:
-      # Host port remapped from Qdrant's default 6333. Internal container port stays 6333, so QDRANT_PORT
-      # and app<->qdrant traffic are unaffected; only host access (e.g. the dashboard) moves.
-      - "6343:6333"
+      - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
     volumes:
-      - qdrant_data:/qdrant/storage
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
       timeout: 5s
-      retries: 5
-
+      retries: 12
   app:
     build: .
-    ports:
-      - "8000:8000"
     depends_on:
-      - qdrant
- 
-    env_file: ".env"
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:?Set DB_NAME in .env}
+      DB_USER: ${DB_USER:?Set DB_USER in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_SSLMODE: ${DB_SSLMODE:-}
+      NESTSCOUT_CSV_DIR: /app/data/archive
+      NESTSCOUT_MODEL_PROVIDER: ${NESTSCOUT_MODEL_PROVIDER:-openai}
+      NESTSCOUT_MODEL: ${NESTSCOUT_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     volumes:
-      - ./src:/app/src
-      - ./data:/app/data
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 20s
-
+      - ./data/archive:/app/data/archive:ro
 volumes:
-  qdrant_data:
+  postgres_data:

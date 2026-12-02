@@ -1,0 +1,1 @@
+"""NestScout command-line application."""

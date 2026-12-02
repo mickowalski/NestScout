@@ -208,3 +208,8 @@ __marimo__/
 
 # Qdrant
 qdrant_data/
+# NestScout local configuration and source data
+.env.*
+!.env.example
+*.dump
+*.backup

@@ -1,117 +1,39 @@
-# AI Engineering Graduation Project Template
+# NestScout
 
-A starter kit repository for the AI Engineering course's graduation project. Use this repository as a template and build your solution on top of the provided structure. This `README.md` should be modified with the information specific to your application.
+NestScout is a command-line application for exploring historical apartment listings. Docker and the Docker Compose plugin are the only required application tools on the host.
 
-You should focus on the "Setup Instructions" section to guarantee that following the instructions from start to finish will allow the application to properly initialize and be ready for use. (Try cloning the repository a few times and go through everything line by line before submitting the final solution). The final solution should be present in the `main` branch only, as other branches will not be reviewed during evaluation.
+## Setup with PostgreSQL in Compose
 
-We strongly recommend using Docker Compose during development (`docker-compose.yml` in this repository is the development version with hot reload for the FastAPI server), and for submitting the solution. If you are also developing a full frontend (e.g., using React), connect both components using Docker Compose.
+Copy `.env.example` to `.env`, set `DB_PASSWORD`, the model settings and `OPENAI_API_KEY`. The repository contains the fixed Kaggle sales CSVs in `data/archive/`. The directory is mounted read-only at `/app/data/archive`. The required CSV filenames and import procedure will be specified with the catalogue importer.
 
-Initial repository structure:
-```
-ai-eng-project-template/
-├── README.md                    # Main documentation
-├── .gitignore                   # Python + IDE + OS ignores
-├── .dockerignore                # Files excluded from the Docker build context
-├── config.toml                  # Project config
-├── pyproject.toml               # Project metadata & dependencies (managed with uv)
-├── uv.lock                      # Locked, reproducible dependency versions
-├── docker-compose.yml           # Multi-service setup
-├── Dockerfile                   # App container
-├── .env.example                 # Environment variables template
-├── docs/
-│   ├── ARCHITECTURE.md          # Architecture write-up template
-│   └── SUBMISSION_CHECKLIST.md  # Checklist to run through before submitting
-├── src/
-│   └── app/
-│       ├── __init__.py
-│       ├── config.py            # Management for the app settings
-│       ├── main.py              # FastAPI app entry point
-│       ├── schemas/             # Pydantic models
-│       └── services/            # Business logic
-└── data/                        # Sample data
-```
-
-The application is a simple semantic search engine for movies. It can add movies into the collection and perform semantic search through the existing database. Treat it as a worked example of the intended pattern (FastAPI + Qdrant + an LLM provider) — replace the movie-specific schemas, services, and routes with your own graduation project's domain logic while keeping the same project structure.
-
-## Setup instructions
-### Prerequisites
-
-Before running this project, make sure you have the following installed:
-
-- **Docker Engine** - [Installation Guide](https://docs.docker.com/get-docker/)
-- **Docker Compose** - [Installation Guide](https://docs.docker.com/compose/install/)
-
-> **Note**: If you're using Docker Desktop, Docker Compose is included automatically.
-
-### Verify Installation
-```bash
-docker --version
-docker compose version 
-``` 
-### Setup steps   
-1. Clone the repository:    
-```bash
-git clone https://github.com/hyperskill-content/ai-eng-project-template
-```
-2. Navigate to the project directory:
-```bash
-cd ai-eng-project-template
-```
-3. Copy the sample `.env` file and fill it with the required credentials:
-```bash
+```sh
 cp .env.example .env
-# Add your OpenAI API key to .env
-```
-4. Build the Docker images and start all services (first time build):
-```bash
-docker compose up --build
-```   
-or 
-```bash
-docker compose up
-```
-to start the existing pre-built containers.     
-5. Go to http://127.0.0.1:8000/docs to interact with the endpoints.
-
-To stop the services and remove volumes (if needed), run  
-```bash
-docker compose down
-# or docker compose down -v to remove the created volumes
+docker compose run --build --rm app
 ```
 
-### Local development without Docker (optional)
+To check the database connection independently of the model and CSVs, run `docker compose run --build --rm app --check-db`. Run `docker compose run --build --rm app --check-model` to check access to the configured OpenAI model. The latter requires network access and valid provider credentials. Only the OpenAI provider is currently implemented. PostgreSQL stores data in the named `postgres_data` volume. `docker compose down` stops and removes containers while preserving the volume. Changing the database credentials in `.env` does not update a previously initialized PostgreSQL volume.
 
-Dependencies are managed with [uv](https://docs.astral.sh/uv/), and `uv.lock` pins exact versions so everyone (and CI) resolves the same environment. This is handy for IDE autocompletion, type checking, or running scripts directly, but Docker Compose remains the source of truth for running and submitting the project.
+## Existing PostgreSQL
 
-1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. Install the locked dependencies into a local virtual environment:
-```bash
-uv sync
-```
-3. Start Qdrant (the app still needs an instance to talk to; this reuses the same image, port mapping, and storage volume defined in `docker-compose.yml`):
-```bash
-docker compose up -d qdrant
-```
-4. Run the app. It's running directly on your machine now, not on the Docker Compose network, so `QDRANT_HOST=qdrant` (the in-network hostname) won't resolve — point it at the host-exposed port from `docker-compose.yml` instead:
-```bash
-QDRANT_HOST=localhost QDRANT_PORT=6343 uv run uvicorn src.app.main:app --reload
-```
-5. Add a new dependency:
-```bash
-uv add <package-name>
+Copy `.env.example` to `.env.local` and set `DB_HOST=host.docker.internal`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` for the existing database. Set `DB_SSLMODE` when required. Configure PostgreSQL to listen on an address reachable from the container, allow the connection in `pg_hba.conf`, and grant the role access to the database and permission to create objects in the target schema. On Linux the Compose configuration maps `host.docker.internal` to the host gateway. Docker Desktop provides access to the host through the same hostname.
+
+```sh
+docker compose --env-file .env.local -f compose.local.yml run --build --rm app
 ```
 
-## Application description and architecture 
-Explanations of features, detected areas for improvement, product development plan, and system design of the app should be described in [ARCHITECTURE.md](docs/ARCHITECTURE.md) file.
+Append `--check-db` to check the connection. The app-only configuration does not start PostgreSQL.
 
-## Before you submit
-Run through the [Submission Checklist](docs/SUBMISSION_CHECKLIST.md) before turning in your project.
+## Local development
 
-## Useful documentation
-- [Docker](https://docs.docker.com/) / [Docker Compose](https://docs.docker.com/compose/)
-- [uv](https://docs.astral.sh/uv/) — Python dependency & environment management
-- [FastAPI](https://fastapi.tiangolo.com/)
-- [Pydantic](https://docs.pydantic.dev/)
-- [Qdrant](https://qdrant.tech/documentation/)
-- [OpenAI API](https://platform.openai.com/docs)
-- [The Twelve-Factor App](https://12factor.net/) — good practices for config, env vars, and dependencies
+Python 3.11+ and uv are required to run the application directly on the host. Copy and complete `.env` as described above, then start PostgreSQL in Compose and install the locked dependencies.
+
+```sh
+docker compose up -d --wait db
+uv sync --locked
+DB_HOST=127.0.0.1 uv run --env-file .env nestscout --check-db
+DB_HOST=127.0.0.1 uv run --env-file .env nestscout
+```
+
+PostgreSQL is exposed only on the host loopback interface. The default host port is 5432. If it is occupied, set `DB_HOST_PORT` in `.env`, restart the database service, and also set `DB_PORT` to that value for host CLI commands, for example `DB_HOST=127.0.0.1 DB_PORT=5433 uv run --env-file .env nestscout --check-db`. Compose uses port 5432 inside its network. The host can check model access with `uv run --env-file .env nestscout --check-model`.
+
+Catalogue import and conversational sessions are planned in development plan points 2 and 4. Until implemented, a normal CLI launch reports that catalogue initialization is unavailable. The connection check requires no model credentials or CSV files.
