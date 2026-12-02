@@ -1,17 +1,30 @@
 # Architecture
 
-Replace the placeholders below with details specific to your graduation project.
-
-> You don't have to keep everything in this single file. Split sections into separate docs (e.g., `docs/system-design.md`, `docs/decisions/`), add diagrams, or use a documentation framework (MkDocs, Docusaurus, ADRs, etc.) if that fits your project better — what matters is that this content is covered somewhere and easy to find from the README.
+This document describes the planned NestScout MVP. The current repository contains a FastAPI movie-search scaffold; the apartment workflow described below has not yet been implemented.
 
 ## Features
-What does the application do? List the main capabilities from a user's perspective.
+
+- Describe apartment requirements and preferences in a conversational command-line interface.
+- Review and confirm interpreted criteria before searching historical Warsaw listings.
+- Compare a shortlist by price, area and other available features, with missing information and observation dates shown.
+- Change a criterion in conversation and compare the resulting scenario with the original search.
 
 ## System design
-How are the pieces connected? Cover the components (e.g., API, vector store, LLM provider), how data flows between them, and any key design decisions and why you made them.
+
+See [System Design.md](System%20Design.md).
 
 ## Areas for improvement
-What are the known limitations or rough edges in the current implementation?
+
+- The prototype data is historical and does not establish current availability.
+- Some fields are missing, and listing ID semantics need verification before building cross-month price histories.
+- The dataset's reuse terms and field definitions require verification.
+- Agent quality, result validation, latency and cost need evaluation on representative conversations.
+- The usefulness of a separate verification agent remains to be tested.
 
 ## Product development plan
-If you had more time, what would you build or change next?
+
+1. Import and validate the Warsaw sales data and implement catalogue search and comparison tools.
+2. Build the conversational CLI, agent orchestration and buyer confirmation flow.
+3. Add result validation and evaluate end-to-end conversations, including missing data and changed criteria.
+4. Assess sources for current listings and decide how to measure freshness and coverage.
+

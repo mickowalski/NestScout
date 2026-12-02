@@ -1,0 +1,127 @@
+# System Design Document
+
+## Problem and current process
+
+Apartment buyers compare listings repeatedly while refining their budget and priorities. They currently filter portals and compare promising options manually. Reconciling trade-offs and remembering why an apartment was included takes time, although the time cost has not been measured.
+
+Rules can filter prices and calculate differences. An LLM can interpret preferences, ask for clarification, select analysis tools, and explain trade-offs. It needs structured catalogue results, validated tool arguments, checks against returned facts, and buyer confirmation of criteria before a search.
+
+## Inputs and outputs
+
+- **Buyer request:** free text entered in a conversational command-line interface, one message at a time. Follow-up messages can change saved criteria.
+- **Prototype catalogue:** 11 monthly sales CSV files from the Kaggle Apartment Prices in Poland dataset, August 2023 to June 2024, about 196,000 observations across all cities. Import is a local batch operation. The MVP searches Warsaw.
+- **Criteria:** structured JSON containing the observation month, location, hard requirements and preferences. Correctness means it reflects the buyer's confirmed intent and contains valid values.
+- **Shortlist and scenario comparison:** a buyer-facing table and explanation with listing IDs, source month, prices, matching features and missing information. Correctness means every displayed value matches the catalogue, all hard filters are applied, and explanations are supported by tool results. The buyer can verify the criteria and results.
+
+## Data flow
+
+1. Import CSV files into a local catalogue, preserving listing IDs, observation month and missing values.
+2. The buyer submits a request. The preferences agent proposes structured criteria and asks for clarification where needed.
+3. The buyer confirms the criteria. The application stores them for the session.
+4. The analysis agent calls search and comparison tools. The application validates arguments and runs deterministic queries and calculations.
+5. The reporting agent produces a shortlist and explanations from the returned records. Deterministic validation checks factual fields and flags unsupported claims.
+6. A follow-up changes the session criteria or requests a scenario. The agents coordinate a new analysis and explain the differences.
+
+## Data sources per input
+
+| Step | Source or tool | Dependency |
+|---|---|---|
+| Import | Local Kaggle sales CSVs | File schema, field meanings and reuse terms need verification. |
+| Criteria | Buyer messages and session state | Model interprets intent and buyer confirms it. |
+| Search and scenarios | Local catalogue and read-only search tools | Results are limited to the selected historical snapshot. |
+| Explanation | Tool results and confirmed criteria | Unsupported claims must be rejected or flagged. |
+
+Sources and retrieval for current listings are still to be determined. The prototype does not depend on live scraping.
+
+## Components and diagram
+
+The catalogue is prepared before a search:
+
+```mermaid
+flowchart LR
+    CSV[Kaggle CSV files] -->|batch import| I[Importer]
+    I -->|listing observations| DB[(SQLite catalogue)]
+```
+
+During a search, the orchestrator coordinates the agents and retains session state:
+
+```mermaid
+sequenceDiagram
+    actor Buyer
+    participant CLI as Conversational CLI
+    participant O as Orchestrator
+    participant P as Preferences agent
+    participant A as Analysis agent
+    participant T as Search and comparison tools
+    participant DB as SQLite catalogue
+    participant R as Reporting agent
+    participant V as Result validator
+
+    Buyer->>CLI: Request in free text
+    CLI->>O: Message and session state
+    O->>P: Interpret request
+    P-->>O: Proposed criteria JSON
+    O-->>CLI: Criteria for confirmation
+    CLI-->>Buyer: Show criteria or ask clarification
+    Buyer->>CLI: Confirm or refine
+    CLI->>O: Confirmed criteria JSON
+    O->>A: Analyse criteria
+    A->>T: Tool arguments JSON
+    T->>DB: Read-only SQL query
+    DB-->>T: Listing observations
+    T-->>A: Records and calculations JSON
+    A-->>O: Analysis and evidence JSON
+    O->>R: Prepare report
+    R-->>O: Draft report and evidence IDs
+    O->>V: Check report against tool results
+    V-->>O: Validated report or flags
+    O-->>CLI: Report and validation flags
+    CLI-->>Buyer: Shortlist and explanation
+```
+
+Evaluation and monitoring capture agent and tool traces throughout the flow.
+
+The preferences agent interprets the buyer's needs, distinguishes requirements from preferences and asks clarifying questions. The analysis agent selects tools and passes results to the reporting agent, which explains the shortlist and trade-offs. An orchestrator coordinates these agents and session state. The importer, database, search tools and validation rules are deterministic. Agent decisions and generated explanations are non-deterministic. The CLI collects confirmation and presents results. Monitoring records execution for evaluation.
+
+## Model and tool choices
+
+Use existing language models through an API for the preferences, analysis and reporting agents, with tool calling for the analysis agent. The exact models are undecided and may be shared across roles. Start evaluation with a strong model, then compare a smaller or cheaper model on the same test conversations. No live model run for this proposed workflow has been validated yet. Search and arithmetic remain application tools.
+
+## The stack
+
+Python and SQLite are proposed for a local prototype. SQLite supports structured filtering and a dataset of this size without a separate database service. A conversational CLI hosts the interaction in the terminal. Use direct model API calls initially. The current repository contains a FastAPI movie-search scaffold, so the proposed NestScout workflow is not yet implemented. A vector database is unnecessary for the available structured fields.
+
+## Human-in-the-loop
+
+The buyer reviews and confirms interpreted requirements before the search. If a preference is ambiguous, the agent asks before applying a consequential constraint. The buyer reviews the shortlist and missing information before making a decision. A developer reviews evaluation traces and flagged unsupported claims during development.
+
+## Evaluation
+
+Create a small manually labelled set of buyer conversations covering hard requirements, preferences, missing fields, no results and follow-up changes. Check criteria against the labels and compare search results and scenario calculations with independently computed catalogue queries. Review each explanation for unsupported claims and correct dates. Record tool failures, latency and model usage. Report the number of cases tested and failures rather than claiming reliability from an unmeasured target.
+
+## Cost estimation
+
+A run comprises calls to the preferences, analysis and reporting agents, any clarification, tool calls and a final explanation. Local SQLite queries and import have no per-query service fee. Model cost is the sum across agent calls of input tokens multiplied by the model's input rate and output tokens multiplied by its output rate. For an illustrative run totalling 10,000 input and 2,000 output tokens at one rate, cost is `0.01 × input price per million + 0.002 × output price per million`. Model prices, token counts and tracing costs remain to be measured. CSV import is a one-time local processing cost per dataset version.
+
+## Privacy and compliance
+
+The prototype uses property listings and buyer-provided preferences. Buyers could enter personal information in free text, so minimise retained conversation data and avoid sending unnecessary fields to the model provider. Dataset licence and reuse terms, provider retention settings and any jurisdiction requirements remain to be verified before deployment. The prototype is not designed to process medical or other sensitive regulated data.
+
+## Infrastructure
+
+Run the catalogue and application locally for the MVP. A hosted model API requires network access and credentials. Deployment, persistence, access control and hosting location remain open for a later version.
+
+## Tradeoffs and limitations
+
+The prototype uses historical asking prices and does not establish current availability. The catalogue has missing values and no listing descriptions or URLs. Cross-month ID semantics require verification before treating repeated IDs as a price history. Coverage is limited to the supplied data.
+
+For preference interpretation, a fixed form is the non-LLM alternative. An LLM is proposed to support conversational refinements. For tool selection and explanation, fixed workflows and templates are alternatives. An LLM is proposed to handle varied questions and explain trade-offs. Both choices require evaluation against deterministic results.
+
+## Open questions
+
+- Which current listing sources and refresh process can support the eventual product?
+- What do listing IDs, distance units and negative amenity values mean in the dataset?
+- How should missing features affect rankings and eligibility?
+- Which model and orchestration approach meet quality and cost needs?
+- Does a separate verification agent improve results over deterministic checks?
+- What are the dataset's permitted uses and redistribution conditions?
