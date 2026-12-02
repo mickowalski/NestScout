@@ -79,7 +79,7 @@ sequenceDiagram
     CLI-->>Buyer: Shortlist and explanation
 ```
 
-Evaluation and monitoring capture agent and tool traces throughout the flow.
+Langfuse captures agent and tool traces for evaluation runs throughout the flow.
 
 The preferences agent interprets the buyer's needs, distinguishes requirements from preferences and asks clarifying questions. The analysis agent selects tools and passes results to the reporting agent, which explains the shortlist and trade-offs. An orchestrator coordinates these agents and session state. The importer, database, search tools and validation rules are deterministic. Agent decisions and generated explanations are non-deterministic. The CLI collects confirmation and presents results. Monitoring records execution for evaluation.
 
@@ -87,9 +87,13 @@ The preferences agent interprets the buyer's needs, distinguishes requirements f
 
 Use existing language models through an API for the preferences, analysis and reporting agents, with tool calling for the analysis agent. The exact models are undecided and may be shared across roles. Start evaluation with a strong model, then compare a smaller or cheaper model on the same test conversations. No live model run for this proposed workflow has been validated yet. Search and arithmetic remain application tools.
 
+The developer selects the provider and model where the application creates its Pydantic AI model. The CLI uses that model, and the experiment runner can supply another model through the same interface. Keep provider setup in one place so the developer can switch between OpenAI and local Ollama without changing agent logic, prompts, output schemas or tools. Choose the evaluation judge independently of the agent model.
+
+Test [Meta Llama 3.1 8B](https://ollama.com/library/llama3.1) as a local candidate for the agent roles using [Ollama through Pydantic AI](https://pydantic.dev/docs/ai/models/ollama/). Compare it with the baseline model on the same Polish-language buyer conversations in Langfuse. Measure how accurately each model interprets buyer criteria, selects and calls tools, and supports conclusions with tool results. Use the same separate judge model and scoring prompt for both experiment runs.
+
 ## The stack
 
-Python and SQLite are proposed for a local prototype. SQLite supports structured filtering and a dataset of this size without a separate database service. A conversational CLI hosts the interaction in the terminal. Use direct model API calls initially. The current repository contains a FastAPI movie-search scaffold, so the proposed NestScout workflow is not yet implemented. A vector database is unnecessary for the available structured fields.
+Python and SQLite are proposed for a local prototype. SQLite supports structured filtering and a dataset of this size without a separate database service. A conversational CLI hosts the interaction in the terminal. Use Pydantic AI for typed model outputs and tool calls, with session state and buyer confirmation handled in Python. The current repository contains a FastAPI movie-search scaffold, so the proposed NestScout workflow is not yet implemented. Consider [LlamaIndex](https://developers.llamaindex.ai/python/framework/) if a later version needs to retrieve information from listing descriptions, PDFs or other documents.
 
 ## Human-in-the-loop
 
@@ -97,7 +101,9 @@ The buyer reviews and confirms interpreted requirements before the search. If a 
 
 ## Evaluation
 
-Create a small manually labelled set of buyer conversations covering hard requirements, preferences, missing fields, no results and follow-up changes. Check criteria against the labels and compare search results and scenario calculations with independently computed catalogue queries. Review each explanation for unsupported claims and correct dates. Record tool failures, latency and model usage. Report the number of cases tested and failures rather than claiming reliability from an unmeasured target.
+Use a versioned [Langfuse dataset](https://langfuse.com/docs/evaluation/experiments/datasets) of manually labelled buyer conversations covering hard requirements, preferences, ambiguous language, missing fields, no results and follow-up changes. Run the workflow as a Langfuse experiment. Use deterministic evaluators to score confirmed criteria against the labels and compare search results and scenario calculations with independently computed catalogue queries. Record tool failures, latency, model usage and model and prompt versions with the experiment, then report case and failure counts.
+
+Use [LLM-as-a-Judge in Langfuse](https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge) to assess the final report against the confirmed criteria and tool results. Score whether the evidence supports the report's claims and whether it clearly explains trade-offs and missing information. Ask the judge to cite the claim and relevant evidence when it flags a problem. Compare its scores with human labels on a small sample and record the judge's model and prompt versions with the experiment.
 
 ## Cost estimation
 

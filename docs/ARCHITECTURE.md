@@ -25,6 +25,6 @@ See [System Design.md](System%20Design.md).
 
 1. Import and validate the Warsaw sales data and implement catalogue search and comparison tools.
 2. Build the conversational CLI, agent orchestration and buyer confirmation flow.
-3. Add result validation and evaluate end-to-end conversations, including missing data and changed criteria.
+3. Add result validation and use Langfuse to evaluate end-to-end conversations, including missing data and changed criteria.
 4. Assess sources for current listings and decide how to measure freshness and coverage.
 

@@ -26,7 +26,7 @@ AI agents translate the buyer’s request into structured criteria, analyse matc
 | Analysis agent | Select search and comparison tools and pass their results to the reporting agent. |
 | Reporting agent | Explain the shortlist and trade-offs supported by the results. |
 | Result validation | Check that reported prices, dates, and apartment features match the data returned by the tools. |
-| Evaluation and monitoring | Use repeatable conversations and tool-call traces to check whether the agent applies criteria correctly and supports its claims with data. |
+| Evaluation and monitoring | Use Langfuse experiments with labelled conversations and tool-call traces to check whether the agent applies criteria correctly and supports its claims with data. |
 
 **MVP scope**
 
