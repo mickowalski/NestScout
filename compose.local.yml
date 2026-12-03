@@ -8,7 +8,7 @@ services:
       DB_PORT: ${DB_PORT:?Set DB_PORT in .env.local}
       DB_NAME: ${DB_NAME:?Set DB_NAME in .env.local}
       DB_USER: ${DB_USER:?Set DB_USER in .env.local}
-      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.local}
+      DB_PASSWORD: ${DB_PASSWORD:-}
       DB_SSLMODE: ${DB_SSLMODE:-}
       NESTSCOUT_CSV_DIR: /app/data/archive
       NESTSCOUT_MODEL_PROVIDER: ${NESTSCOUT_MODEL_PROVIDER:-openai}

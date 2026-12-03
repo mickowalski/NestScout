@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the planned NestScout MVP. The current repository contains a FastAPI movie-search scaffold; the apartment workflow described below has not yet been implemented.
+This document describes the NestScout MVP. The application runs as a conversational CLI backed by a historical PostgreSQL catalogue.
 
 ## Features
 

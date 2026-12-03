@@ -93,7 +93,7 @@ Test [Meta Llama 3.1 8B](https://ollama.com/library/llama3.1) as a local candida
 
 ## The stack
 
-Python and SQLite are proposed for a local prototype. SQLite supports structured filtering and a dataset of this size without a separate database service. A conversational CLI hosts the interaction in the terminal. Use Pydantic AI for typed model outputs and tool calls, with session state and buyer confirmation handled in Python. The current repository contains a FastAPI movie-search scaffold, so the proposed NestScout workflow is not yet implemented. Consider [LlamaIndex](https://developers.llamaindex.ai/python/framework/) if a later version needs to retrieve information from listing descriptions, PDFs or other documents.
+NestScout uses Python for its conversational CLI and PostgreSQL for its historical catalogue. The OpenAI client requests structured criteria and tool calls, with session state and buyer confirmation handled in Python. Consider [LlamaIndex](https://developers.llamaindex.ai/python/framework/) if a later version needs to retrieve information from listing descriptions, PDFs or other documents.
 
 ## Human-in-the-loop
 
