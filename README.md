@@ -1,117 +1,117 @@
-# AI Engineering Graduation Project Template
+# NestScout
 
-A starter kit repository for the AI Engineering course's graduation project. Use this repository as a template and build your solution on top of the provided structure. This `README.md` should be modified with the information specific to your application.
+NestScout is a command-line application for exploring historical apartment listings. Docker and the Docker Compose plugin are the only required application tools on the host.
 
-You should focus on the "Setup Instructions" section to guarantee that following the instructions from start to finish will allow the application to properly initialize and be ready for use. (Try cloning the repository a few times and go through everything line by line before submitting the final solution). The final solution should be present in the `main` branch only, as other branches will not be reviewed during evaluation.
+## Setup with PostgreSQL in Compose
 
-We strongly recommend using Docker Compose during development (`docker-compose.yml` in this repository is the development version with hot reload for the FastAPI server), and for submitting the solution. If you are also developing a full frontend (e.g., using React), connect both components using Docker Compose.
+Copy `.env.example` to `.env`, set `DB_PASSWORD`, the model settings and `OPENAI_API_KEY`. The repository contains the fixed Kaggle sales CSVs in `data/archive/`. The directory is mounted read-only at `/app/data/archive`. The first launch imports the fixed sales snapshots into PostgreSQL in a single transaction. Subsequent launches reuse the stored catalogue.
 
-Initial repository structure:
-```
-ai-eng-project-template/
-├── README.md                    # Main documentation
-├── .gitignore                   # Python + IDE + OS ignores
-├── .dockerignore                # Files excluded from the Docker build context
-├── config.toml                  # Project config
-├── pyproject.toml               # Project metadata & dependencies (managed with uv)
-├── uv.lock                      # Locked, reproducible dependency versions
-├── docker-compose.yml           # Multi-service setup
-├── Dockerfile                   # App container
-├── .env.example                 # Environment variables template
-├── docs/
-│   ├── ARCHITECTURE.md          # Architecture write-up template
-│   └── SUBMISSION_CHECKLIST.md  # Checklist to run through before submitting
-├── src/
-│   └── app/
-│       ├── __init__.py
-│       ├── config.py            # Management for the app settings
-│       ├── main.py              # FastAPI app entry point
-│       ├── schemas/             # Pydantic models
-│       └── services/            # Business logic
-└── data/                        # Sample data
-```
-
-The application is a simple semantic search engine for movies. It can add movies into the collection and perform semantic search through the existing database. Treat it as a worked example of the intended pattern (FastAPI + Qdrant + an LLM provider) — replace the movie-specific schemas, services, and routes with your own graduation project's domain logic while keeping the same project structure.
-
-## Setup instructions
-### Prerequisites
-
-Before running this project, make sure you have the following installed:
-
-- **Docker Engine** - [Installation Guide](https://docs.docker.com/get-docker/)
-- **Docker Compose** - [Installation Guide](https://docs.docker.com/compose/install/)
-
-> **Note**: If you're using Docker Desktop, Docker Compose is included automatically.
-
-### Verify Installation
-```bash
-docker --version
-docker compose version 
-``` 
-### Setup steps   
-1. Clone the repository:    
-```bash
-git clone https://github.com/hyperskill-content/ai-eng-project-template
-```
-2. Navigate to the project directory:
-```bash
-cd ai-eng-project-template
-```
-3. Copy the sample `.env` file and fill it with the required credentials:
-```bash
+```sh
 cp .env.example .env
-# Add your OpenAI API key to .env
-```
-4. Build the Docker images and start all services (first time build):
-```bash
-docker compose up --build
-```   
-or 
-```bash
-docker compose up
-```
-to start the existing pre-built containers.     
-5. Go to http://127.0.0.1:8000/docs to interact with the endpoints.
-
-To stop the services and remove volumes (if needed), run  
-```bash
-docker compose down
-# or docker compose down -v to remove the created volumes
+docker compose run --build --rm app
 ```
 
-### Local development without Docker (optional)
+Run `docker compose run --build --rm app --init-catalogue` to initialize or reuse the catalogue without model credentials. To check the database connection independently of the model and CSVs, run `docker compose run --build --rm app --check-db`. Run `docker compose run --build --rm app --check-model` to check access to the configured OpenAI model. The latter requires network access and valid provider credentials. Only the OpenAI provider is currently implemented. PostgreSQL stores data in the named `postgres_data` volume. `docker compose down` stops and removes containers while preserving the volume. Changing the database credentials in `.env` does not update a previously initialized PostgreSQL volume.
 
-Dependencies are managed with [uv](https://docs.astral.sh/uv/), and `uv.lock` pins exact versions so everyone (and CI) resolves the same environment. This is handy for IDE autocompletion, type checking, or running scripts directly, but Docker Compose remains the source of truth for running and submitting the project.
+## Existing PostgreSQL
 
-1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. Install the locked dependencies into a local virtual environment:
-```bash
-uv sync
-```
-3. Start Qdrant (the app still needs an instance to talk to; this reuses the same image, port mapping, and storage volume defined in `docker-compose.yml`):
-```bash
-docker compose up -d qdrant
-```
-4. Run the app. It's running directly on your machine now, not on the Docker Compose network, so `QDRANT_HOST=qdrant` (the in-network hostname) won't resolve — point it at the host-exposed port from `docker-compose.yml` instead:
-```bash
-QDRANT_HOST=localhost QDRANT_PORT=6343 uv run uvicorn src.app.main:app --reload
-```
-5. Add a new dependency:
-```bash
-uv add <package-name>
+Copy `.env.example` to `.env.local` and set `DB_HOST=host.docker.internal`, `DB_PORT`, `DB_NAME`, and `DB_USER` for the existing database. Set `DB_PASSWORD` if the server requires one, or leave it empty if the server already accepts the connection without a password. Set `DB_SSLMODE` when required. Configure PostgreSQL to listen on an address reachable from the container, allow the connection in `pg_hba.conf`, and grant the role access to the database and permission to create objects in the target schema. On Linux the Compose configuration maps `host.docker.internal` to the host gateway. Docker Desktop provides access to the host through the same hostname.
+
+```sh
+docker compose --env-file .env.local -f compose.local.yml run --build --rm app
 ```
 
-## Application description and architecture 
-Explanations of features, detected areas for improvement, product development plan, and system design of the app should be described in [ARCHITECTURE.md](docs/ARCHITECTURE.md) file.
+Append `--check-db` to check the connection. The app-only configuration does not start PostgreSQL.
 
-## Before you submit
-Run through the [Submission Checklist](docs/SUBMISSION_CHECKLIST.md) before turning in your project.
+When running the CLI directly on the same host as an existing PostgreSQL server, set `DB_HOST` to `127.0.0.1` for a local TCP connection, or to the server's socket directory for a Unix socket connection. The server may apply different authentication rules to these two connection types.
 
-## Useful documentation
-- [Docker](https://docs.docker.com/) / [Docker Compose](https://docs.docker.com/compose/)
-- [uv](https://docs.astral.sh/uv/) — Python dependency & environment management
-- [FastAPI](https://fastapi.tiangolo.com/)
-- [Pydantic](https://docs.pydantic.dev/)
-- [Qdrant](https://qdrant.tech/documentation/)
-- [OpenAI API](https://platform.openai.com/docs)
-- [The Twelve-Factor App](https://12factor.net/) — good practices for config, env vars, and dependencies
+## Local development
+
+Python 3.11+ and uv are required to run the application directly on the host. Copy and complete `.env` as described above, then start PostgreSQL in Compose and install the locked dependencies.
+
+```sh
+docker compose up -d --wait db
+uv sync --locked
+DB_HOST=127.0.0.1 uv run --env-file .env nestscout --check-db
+DB_HOST=127.0.0.1 NESTSCOUT_CSV_DIR=data/archive uv run --env-file .env nestscout --init-catalogue
+DB_HOST=127.0.0.1 NESTSCOUT_CSV_DIR=data/archive uv run --env-file .env nestscout
+```
+
+PostgreSQL is exposed only on the host loopback interface. The default host port is 5432. If it is occupied, set `DB_HOST_PORT` in `.env`, restart the database service, and also set `DB_PORT` to that value for host CLI commands, for example `DB_HOST=127.0.0.1 DB_PORT=5433 uv run --env-file .env nestscout --check-db`. Compose uses port 5432 inside its network. The host can check model access with `uv run --env-file .env nestscout --check-model`.
+
+## Historical catalogue
+
+The importer reads exactly `apartments_pl_2023_08.csv` through `apartments_pl_2023_12.csv` and `apartments_pl_2024_01.csv` through `apartments_pl_2024_06.csv`. Rental files and additional files are ignored. The source is [Apartment Prices in Poland](https://www.kaggle.com/datasets/krzysztofjamroz/apartment-prices-in-poland), owned by Krzysztof Jamroz. Place the fixed sales files in `data/archive` if they are missing. The dataset is licensed under Apache License 2.0. A copy is provided in [data/DATASET-LICENSE-Apache-2.0.txt](data/DATASET-LICENSE-Apache-2.0.txt). The dataset owner is Krzysztof Jamroz. The user confirmed that the original package contains no NOTICE file. Retain applicable notices and identify modified files when redistributing the dataset.
+
+Each filename supplies the observation month. The importer stores one row per month, city and source ID. Empty values become SQL `NULL`, and the amenity values `yes` and `no` become booleans. Invalid rows are rejected with counts and reasons, while duplicate identities within a month retain the first valid row. Counts are reported per city and month. The initial import and completion marker share one transaction and concurrent starts are serialized. A completed database does not need the CSVs for later launches.
+
+Profiling of the supplied 11 files found 195,568 observations across 15 city labels, no repeated source IDs across cities, and no duplicate city/ID pairs within a month. Labels are preserved as supplied. Prices are asking prices in PLN, areas are in square metres, and distances are in kilometres, as confirmed by the user. The dataset describes `id` as the unique ID of an offer.
+
+
+Source row counts across all 11 snapshots by city label
+
+| City | Rows |
+|---|---:|
+| bialystok | 2,464 |
+| bydgoszcz | 9,547 |
+| czestochowa | 2,657 |
+| gdansk | 19,210 |
+| gdynia | 8,164 |
+| katowice | 5,284 |
+| krakow | 29,026 |
+| lodz | 15,300 |
+| lublin | 5,704 |
+| poznan | 7,705 |
+| radom | 2,929 |
+| rzeszow | 1,801 |
+| szczecin | 6,331 |
+| warszawa | 59,246 |
+| wroclaw | 20,200 |
+
+The source ID identifies an offer and can recur across months. An offer ID does not by itself identify a property independently of the offer. The most frequently missing fields are condition (146,307), building material (77,382), property type (42,261), floor (34,594), and build year (32,216). Elevator is missing in 9,702 rows. Each amenity column contains only `yes`, `no`, or an empty value.
+
+## Conversational CLI
+
+A normal launch initializes or reuses the catalogue and starts an interactive session. Set `NESTSCOUT_MODEL_PROVIDER=openai`, `NESTSCOUT_MODEL` to an available model that supports structured responses and tool calls, and `OPENAI_API_KEY` in your environment file, along with the database settings.
+
+Try this sequence in one session.
+
+1. Enter `Search June 2024 in Warsaw and Kraków. My maximum price is PLN 480,000, I need at least 40 m², and I would prefer a balcony.`
+2. Before confirming, enter `Change my maximum price to PLN 500,000.` Review the revised proposal.
+3. Type `confirm` to run the historical search.
+4. Enter `Raise the maximum price by PLN 50,000 and keep everything else the same.` Review the changes, then type `confirm` to compare with the original confirmed search.
+
+Type `cancel` to discard the current draft or `quit` to exit. You can describe criteria and corrections in Polish, and `potwierdzam` also confirms. Each new comparison starts from the original baseline. The CLI shows counts and a short list of historical matches. The connection check requires no model credentials or CSV files.
+
+## Deterministic search and scenarios
+
+The `nestscout.search` module takes typed, confirmed criteria and queries an initialized PostgreSQL catalogue. It can run with only a database connection. For example, with an open psycopg `connection`, compare a PLN 500,000 budget with PLN 550,000 for apartments of at least 40 m².
+
+```python
+from dataclasses import replace
+from datetime import date
+
+from nestscout.search import Criterion, Operator, SearchCriteria, compare_scenario, search
+
+budget = Criterion("price_pln", Operator.MAX, 500_000)
+minimum_area = Criterion("square_meters", Operator.MIN, 40)
+baseline = SearchCriteria(
+    observation_month=date(2024, 6, 1),
+    cities=("warszawa", "krakow"),
+    hard_requirements=(budget, minimum_area),
+    preferences=(Criterion("has_balcony", Operator.EQ, True),),
+    limit=10,
+)
+result = search(connection, baseline)
+comparison = compare_scenario(
+    connection, baseline, hard_requirements=(replace(budget, value=550_000), minimum_area)
+)
+```
+
+Use the first day of a month and the city labels in the catalogue table. Set `cities=None` to include all cities observed that month. The shortlist limit is 1–100. Numeric criteria use inclusive `MIN`, `MAX`, or `EQ`, with prices in PLN, areas in m², and distance fields in km. Text and amenity fields use `EQ` with a catalogue label or a boolean. Every hard requirement must match. A missing value fails that requirement.
+
+Each satisfied preference adds one point. Equal scores sort by asking price ascending, with missing prices last, then by observation ID ascending. Each result includes catalogue fields, preference outcomes in input order (`True`, `False`, or `None` for unknown), and PLN per m² rounded to two decimals when an asking price and positive area are available.
+
+Search reports the total number of matches before applying the shortlist limit. Scenario comparisons report the change in that total as well as additions, removals, and retained observation IDs with both ranks. Either result can be empty, and `unchanged` indicates that the total and the ordered shortlist with its evidence are identical. A recurring source listing ID in a different month represents a separate observation.
+
+Run `uv run python -m unittest discover -s tests -v` to check the conversation with scripted model responses and no API key. Set `NESTSCOUT_TEST_DSN` to a separate empty PostgreSQL database to also exercise the importer, searches, and scenarios with synthetic fixtures. Integration tests roll back their changes.

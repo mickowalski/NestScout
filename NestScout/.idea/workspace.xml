@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="ALL" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="3c7dd2f0-1926-40dd-8c2e-4da513c41b55" name="Changes" comment="first commit" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;mickowalski&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/mickowalski/NestScout_poc.git",
+    "accountId": "a7a51b88-fafe-4e4d-81b9-1ebd41b24dad"
+  }
+}]]></component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.003257346449848" />
+      <entry key="MS500" value="1.8427737607992989" />
+      <entry key="S2" value="4.681163396951629" />
+      <entry key="S5" value="8.606405510422697" />
+      <entry key="S10" value="13.162379633343106" />
+      <entry key="S30" value="19.253964024721753" />
+      <entry key="S60" value="21.443414348289217" />
+      <entry key="M2" value="22.673023139415918" />
+      <entry key="M5" value="23.60967290702154" />
+      <entry key="M10" value="24.509472047868726" />
+      <entry key="M15" value="25.17211752400488" />
+      <entry key="M30" value="26.77418710921502" />
+      <entry key="H1" value="32.17416453691874" />
+      <entry key="H2" value="43.52019547666954" />
+      <entry key="H4" value="56.04258543995031" />
+      <entry key="D1" value="73.42971622088413" />
+      <entry key="W1" value="77.32044188290321" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9362234153728645" />
+      <entry key="MS500" value="1.8240313840235385" />
+      <entry key="S2" value="4.668821142473395" />
+      <entry key="S5" value="8.596221474331944" />
+      <entry key="S10" value="13.154398025837711" />
+      <entry key="S30" value="19.250088637450634" />
+      <entry key="S60" value="21.4412655937127" />
+      <entry key="M2" value="22.671890137082496" />
+      <entry key="M5" value="23.609199758400752" />
+      <entry key="M10" value="24.509222380362534" />
+      <entry key="M15" value="25.171944166245407" />
+      <entry key="M30" value="26.77409352947858" />
+      <entry key="H1" value="32.174110514762134" />
+      <entry key="H2" value="43.52016175006776" />
+      <entry key="H4" value="56.042564961465786" />
+      <entry key="D1" value="73.42971197790631" />
+      <entry key="W1" value="77.32044125030433" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 8,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3Mpoqng5SYV2c4hYUakq95xjgKm" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/michalkowalski/PycharmProjects/NestScout/NestScout&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-9e1d95ea72ba-e0583fc556d1-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-263.7307.329" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="3c7dd2f0-1926-40dd-8c2e-4da513c41b55" name="Changes" comment="" />
+      <created>1796057062718</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1796057062718</updated>
+      <workItem from="1796057063786" duration="8414000" />
+      <workItem from="1796232132484" duration="3942000" />
+      <workItem from="1796242837336" duration="359000" />
+      <workItem from="1796243259029" duration="1010000" />
+    </task>
+    <task id="LOCAL-00001" summary="first commit">
+      <option name="closed" value="true" />
+      <created>1796068898927</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1796068898928</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="first commit" />
+    <option name="LAST_COMMIT_MESSAGE" value="first commit" />
+  </component>
+</project>

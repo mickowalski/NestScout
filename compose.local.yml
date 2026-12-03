@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      DB_HOST: ${DB_HOST:?Set DB_HOST in .env.local}
+      DB_PORT: ${DB_PORT:?Set DB_PORT in .env.local}
+      DB_NAME: ${DB_NAME:?Set DB_NAME in .env.local}
+      DB_USER: ${DB_USER:?Set DB_USER in .env.local}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      DB_SSLMODE: ${DB_SSLMODE:-}
+      NESTSCOUT_CSV_DIR: /app/data/archive
+      NESTSCOUT_MODEL_PROVIDER: ${NESTSCOUT_MODEL_PROVIDER:-openai}
+      NESTSCOUT_MODEL: ${NESTSCOUT_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      - ./data/archive:/app/data/archive:ro
